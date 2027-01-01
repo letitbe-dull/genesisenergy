@@ -368,6 +368,15 @@ class GenesisEnergyStatisticsSensor(CoordinatorEntity[GenesisEnergyDataUpdateCoo
                     self.hass, start_of_window - timedelta(days=1), start_of_window, {statistic_id},
                     "hour", None, {"sum"},
                 )
+
+                if not last_stats_before_window.get(statistic_id):
+                    # Nothing on the day before: carry on from the last total before
+                    # the gap, or the running total would start again from zero.
+                    last_stats_before_window = await get_instance(self.hass).async_add_executor_job(
+                        statistics_during_period,
+                        self.hass, datetime.fromtimestamp(0, timezone.utc), start_of_window, {statistic_id},
+                        "hour", None, {"sum"},
+                    )
                 
                 if statistic_id in last_stats_before_window and last_stats_before_window[statistic_id]:
                     last_stat = last_stats_before_window[statistic_id][-1]

@@ -297,7 +297,7 @@ class GenesisEnergyDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         from .sensor import GenesisEnergyStatisticsSensor
         LOGGER.info(f"Starting historical backfill for '{fuel_type}' for the last {days_to_fetch} days...")
         
-        process_elec, process_gas = "electricity" in [fuel_type, "both"], "gas" in [fuel_type, "both"]
+        process_elec, process_gas = fuel_type in ("electricity", "both"), fuel_type in ("gas", "both")
 
         elec_sensor: GenesisEnergyStatisticsSensor | None = None
         gas_sensor: GenesisEnergyStatisticsSensor | None = None
